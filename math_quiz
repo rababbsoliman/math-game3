@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لعبة اختبار – الأعداد الصحيحة والقيمة المطلقة</title>
+
+<style>
+body{
+    margin:0;
+    font-family: "Arial", sans-serif;
+    background: linear-gradient(#e3f2fd,#ffffff);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+#game{
+    background:#ffffff;
+    width:90%;
+    max-width:700px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    padding:25px;
+    text-align:center;
+}
+
+.unit{
+    font-size:18px;
+    color:#0d47a1;
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+.question{
+    font-size:22px;
+    margin:20px 0;
+}
+
+.options{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:15px;
+}
+
+button.option{
+    font-size:18px;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    background:#bbdefb;
+    transition:0.3s;
+}
+
+button.option:hover{
+    background:#90caf9;
+}
+
+.correct{
+    background:#4caf50 !important;
+    color:#fff;
+}
+
+.wrong{
+    background:#f44336 !important;
+    color:#fff;
+}
+
+#stars{
+    font-size:30px;
+    margin-top:10px;
+    color:gold;
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <div class="unit" id="unit"></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div id="stars">⭐ ✨ ⭐</div>
+</div>
+
+<audio id="correctSound">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4c7b7a64a7.mp3">
+</audio>
+
+<audio id="wrongSound">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_5f9d6b1c9b.mp3">
+</audio>
+
+<script>
+const questions = [
+/* الدرس 1: الأعداد الصحيحة */
+{unit:"الدرس 1: الأعداد الصحيحة", q:"ما العدد الذي يمثل خسارة 10 درجات؟", o:["10","-10","0","+10"], a:1},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"أي عدد يمثل إيداع مبلغ مالي؟", o:["عدد سالب","عدد موجب","الصفر","عدد متقابل"], a:1},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"الصفر يمثل:", o:["زيادة","نقصان","عدم زيادة أو نقصان","عدد سالب"], a:2},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"أي مما يلي عدد صحيح سالب؟", o:["+4","0","-3","5"], a:2},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"الأعداد المتقابلة هي أعداد:", o:["متساوية","تقع على نفس المسافة من الصفر وباتجاهين متقابلين","موجبة فقط","سالبة فقط"], a:1},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"مقابل العدد -7 هو:", o:["-7","7","0","-14"], a:1},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"أي عدد يمثل الرجوع 5 خطوات للخلف؟", o:["5","-5","0","+5"], a:1},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"أين يمثل العدد -3 على خط الأعداد؟", o:["يمين الصفر","يسار الصفر","عند الصفر","أعلى الصفر"], a:1},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"مجموعة الأعداد {2,-1,0} تمثل:", o:["أعداد موجبة فقط","أعداد سالبة فقط","أعداد صحيحة","كسور"], a:2},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"العدد 0 يعد:", o:["موجب","سالب","موجب وسالب","لا موجب ولا سالب"], a:3},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"أي عدد يمثل ربح 15 نقطة؟", o:["-15","+15","0","15-"], a:1},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"الأعداد الصحيحة تشمل:", o:["الكسور","العشرية","الموجبة والسالبة والصفر","الموجبة فقط"], a:2},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"مقابل المقابل للعدد 4- هو:", o:["4-","-4","4","0"], a:2},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"أي موقف يمثل عددًا سالبًا؟", o:["إيداع مبلغ","التقدم للأمام","الانخفاض تحت الصفر","الربح"], a:2},
+{unit:"الدرس 1: الأعداد الصحيحة", q:"العدد -9 يقع:", o:["يمين الصفر","يسار الصفر","فوق الصفر","عند الصفر"], a:1},
+
+/* الدرس 2: القيمة المطلقة */
+{unit:"الدرس 2: القيمة المطلقة", q:"القيمة المطلقة للعدد -6 هي:", o:["-6","6","0","12"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"القيمة المطلقة تمثل:", o:["الإشارة","المسافة من الصفر","الاتجاه","الزيادة"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"|5| =", o:["-5","5","0","10"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"|-8| =", o:["-8","8","0","16"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"القيمة المطلقة لعدد موجب تكون:", o:["سالبة","صفر","موجبة","غير محددة"], a:2},
+{unit:"الدرس 2: القيمة المطلقة", q:"|0| =", o:["0","1","-1","غير معرف"], a:0},
+{unit:"الدرس 2: القيمة المطلقة", q:"أي عددين لهما نفس القيمة المطلقة؟", o:["3 و -3","2 و 3","-4 و -5","1 و 0"], a:0},
+{unit:"الدرس 2: القيمة المطلقة", q:"القيمة المطلقة لا يمكن أن تكون:", o:["موجبة","صفر","سالبة","عددًا صحيحًا"], a:2},
+{unit:"الدرس 2: القيمة المطلقة", q:"المسافة بين -4 و0 هي:", o:["-4","4","0","8"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"|7| + |-3| =", o:["4","10","-10","7"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"أي تعبير يمثل مسافة فقط؟", o:["-5","5-","| -5 |","- |5|"], a:2},
+{unit:"الدرس 2: القيمة المطلقة", q:"عدد ومقابله لهما:", o:["قيمتان مختلفتان","نفس القيمة المطلقة","اتجاه واحد","إشارة واحدة"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"القيمة المطلقة للعدد -12 هي:", o:["-12","12","0","24"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"أي موقف يستخدم فيه مفهوم القيمة المطلقة؟", o:["تحديد الاتجاه","حساب المسافة","المقارنة بين الكسور","الضرب"], a:1},
+{unit:"الدرس 2: القيمة المطلقة", q:"| -2 | - | 5 | =", o:["3","-3","7","-7"], a:1}
+];
+
+let index = 0;
+
+function loadQuestion(){
+    document.getElementById("stars").style.display="none";
+    const q = questions[index];
+    document.getElementById("unit").textContent = q.unit;
+    document.getElementById("question").textContent = q.q;
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    q.o.forEach((opt,i)=>{
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.className="option";
+        btn.onclick=()=>checkAnswer(btn,i);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(btn,i){
+    const q = questions[index];
+    if(i === q.a){
+        btn.classList.add("correct");
+        document.getElementById("correctSound").play();
+        document.getElementById("stars").style.display="block";
+        setTimeout(()=>{
+            index++;
+            if(index < questions.length){
+                loadQuestion();
+            }else{
+                document.getElementById("game").innerHTML =
+                "<h2>أحسنت 🌟</h2><p>أنهيت الاختبار بنجاح</p>";
+            }
+        },1200);
+    }else{
+        btn.classList.add("wrong");
+        document.getElementById("wrongSound").play();
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
